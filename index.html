@@ -1,41 +1,52 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Exam Photo and Signature Fixer</title>
+<title>Photo & Signature Fixer</title>
 <style>
-  body{font-family:system-ui,sans-serif;max-width:420px;margin:auto;padding:16px}
-  label{display:block;margin:12px 0}
-  input,select,button{font:inherit;width:100%;box-sizing:border-box;padding:6px}
-  canvas,#out{display:block;max-width:100%;margin:12px auto;border:1px solid #888}
-  #dl{display:block;text-align:center;padding:10px;border:1px solid}
-  [hidden]{display:none !important}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:linear-gradient(135deg,#667eea,#764ba2);color:#222;padding:2rem 1rem;min-height:100vh;display:flex;flex-direction:column;align-items:center}
+h1{color:#fff;font-size:2rem;margin-bottom:1.5rem;text-shadow:0 2px 4px rgba(0,0,0,.2)}
+.card{background:rgba(255,255,255,.95);backdrop-filter:blur(10px);padding:1.5rem 2rem;border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.2);max-width:520px;width:100%;margin-bottom:1.5rem}
+label{display:block;margin:.7rem 0 .3rem;font-weight:600;font-size:.9rem;color:#444}
+select,input,button{font:inherit;padding:.6rem .8rem;border:1px solid #ddd;border-radius:8px;width:100%;transition:border .2s}
+select:focus,input:focus{outline:none;border-color:#667eea}
+button{background:linear-gradient(135deg,#667eea,#764ba2);color:#fff;border:none;cursor:pointer;margin-top:1rem;font-weight:600;font-size:1rem;padding:.8rem}
+button:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(102,126,234,.4)}
+canvas{max-width:100%;border:2px solid #eee;margin:1rem 0;border-radius:10px;box-shadow:0 4px 12px rgba(0,0,0,.1)}
+#out{max-width:100%;border:2px solid #eee;border-radius:10px;box-shadow:0 4px 12px rgba(0,0,0,.1)}
+#msg{min-height:1.2em;font-size:.9rem;color:#555;margin-top:.5rem}
+#result{margin-top:1rem}
+#dl{display:inline-block;margin-top:.8rem;background:#2e7d32;color:#fff;padding:.7rem 1.2rem;border-radius:8px;text-decoration:none;font-weight:600}
+#dl:hover{background:#1b5e20}
 </style>
+</head>
+<body>
+<h1>Photo & Signature Fixer</h1>
 
-<h1>Photo and Signature Fixer</h1>
-
-<label>Type <select id="type">
-  <option value="photo">Photo</option>
-  <option value="signature">Signature</option>
-</select></label>
-<label>Width (px) <input id="w" type="number" min="1" max="4000"></label>
-<label>Height (px) <input id="h" type="number" min="1" max="4000"></label>
-<label>Min size (KB) <input id="min" type="number" min="0"></label>
-<label>Max size (KB) <input id="max" type="number" min="1"></label>
-<label>Image <input id="file" type="file" accept="image/*"></label>
-<label>Zoom <input id="zoom" type="range" min="1" max="4" step="0.01" value="1"></label>
-<label>Move left or right <input id="x" type="range" min="0" max="1" step="0.01" value="0.5"></label>
-<label>Move up or down <input id="y" type="range" min="0" max="1" step="0.01" value="0.5"></label>
-
-<p>Crop area</p>
-<canvas id="c" width="0" height="0" role="img" aria-label="Crop area"></canvas>
-<button id="make">Preview</button>
-<p id="msg" role="status"></p>
-
-<div id="result" hidden>
-  <p>Final file</p>
-  <img id="out" alt="Final result">
-  <a id="dl">Download JPG</a>
+<div class="card">
+  <label>Type <select id="type">
+    <option value="photo">Photo</option>
+    <option value="signature">Signature</option>
+  </select></label>
+  <label>Width (px) <input id="w" type="number" min="1" max="4000" value="200"></label>
+  <label>Height (px) <input id="h" type="number" min="1" max="4000" value="230"></label>
+  <label>Min size (KB) <input id="min" type="number" min="0" value="0"></label>
+  <label>Max size (KB) <input id="max" type="number" min="1" value="50"></label>
+  <label>Image <input id="file" type="file" accept="image/*"></label>
+  <label>Zoom <input id="zoom" type="range" min="1" max="4" step="0.01" value="1"></label>
+  <label>Move left or right <input id="x" type="range" min="0" max="1" step="0.01" value="0.5"></label>
+  <label>Move up or down <input id="y" type="range" min="0" max="1" step="0.01" value="0.5"></label>
+  <p>Crop area</p>
+  <canvas id="c" width="0" height="0" role="img" aria-label="Crop area"></canvas>
+  <button id="make">Preview</button>
+  <p id="msg" role="status"></p>
+  <div id="result" hidden>
+    <p>Final file</p>
+    <img id="out" alt="Final result">
+    <a id="dl">Download JPG</a>
+  </div>
 </div>
 
 <script>
@@ -86,9 +97,8 @@ $('make').onclick = async () => {
       if (blob.size <= max) { best = blob; lo = q; } else hi = q;
     }
   }
-  if (run !== version) return; // inputs changed while working
+  if (run !== version) return;
   if (!best) return reset('Cannot get under the max size. Raise the limit.');
-  // ponytail: pads with empty bytes; no quality gain, and a strict portal may reject it
   if (best.size < min)
     best = new Blob([best, new Uint8Array(Math.ceil(min - best.size))], { type: 'image/jpeg' });
 
@@ -115,7 +125,6 @@ $('file').onchange = async e => {
 
 ['w', 'h', 'zoom', 'x', 'y'].forEach(id => $(id).oninput = draw);
 ['min', 'max'].forEach(id => $(id).oninput = () => reset());
-$('type').onchange = () => reset();
-draw();
 </script>
+</body>
 </html>
