@@ -13,7 +13,7 @@
 </style>
 
 <h1>Photo and Signature Fixer</h1>
-<label>Exam <select id="exam"></select></label>
+
 <label>Type <select id="type">
   <option value="photo">Photo</option>
   <option value="signature">Signature</option>
@@ -39,28 +39,13 @@
 </div>
 
 <script>
-// Fill from official notices: [width, height, minKB, maxKB]
-const RULES = {
-  'RRB NTPC': { photo: null, signature: null },
-  'SSC CGL':  { photo: null, signature: null },
-  'IBPS PO':  { photo: null, signature: null },
-};
 const $ = id => document.getElementById(id);
 let img, upscaled, url, version = 0;
-
-for (const name in RULES) $('exam').add(new Option(name));
 
 function reset(text = '') {
   version++;
   $('result').hidden = true;
   $('msg').textContent = text;
-}
-
-function loadRule() {
-  const rule = RULES[$('exam').value][$('type').value];
-  ['w', 'h', 'min', 'max'].forEach((id, i) => $(id).value = rule?.[i] ?? '');
-  draw();
-  if (!rule) reset('Enter the limits from the official notice.');
 }
 
 function draw() {
@@ -130,7 +115,7 @@ $('file').onchange = async e => {
 
 ['w', 'h', 'zoom', 'x', 'y'].forEach(id => $(id).oninput = draw);
 ['min', 'max'].forEach(id => $(id).oninput = () => reset());
-$('exam').onchange = $('type').onchange = loadRule;
-loadRule();
+$('type').onchange = () => reset();
+draw();
 </script>
 </html>
